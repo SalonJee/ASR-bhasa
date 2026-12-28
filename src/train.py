@@ -112,6 +112,8 @@ def run_experiment(
     dataset_name: str = "oslr54_nepali",
     model_type: str = "cnn_bilstm",
     time_strides: tuple[int, int] = (2, 2),
+    use_warmup_cosine: bool = False,
+    warmup_ratio: float = 0.1,
 ) -> dict:
     """Runs one full train/val/test experiment and saves JSON results."""
     set_seed(seed)
@@ -189,6 +191,19 @@ def run_experiment(
 
     criterion = nn.CTCLoss(blank=vocab.blank_id, zero_infinity=True)
     optimizer = torch.optim.AdamW(model.parameters(), lr=learning_rate)
+    scheduler = None
+    if use_warmup_cosine:
+        total_steps = max(1, epochs * len(train_loader))
+        warmup_steps = max(1, int(total_steps * warmup_ratio))
+
+        def lr_lambda(step: int) -> float:
+            if step < warmup_steps:
+                return float(step + 1) / float(warmup_steps)
+            progress = float(step - warmup_steps) / float(max(1, total_steps - warmup_steps))
+            import math
+            return max(0.05, 0.5 * (1.0 + math.cos(math.pi * progress)))
+
+        scheduler = torch.optim.lr_scheduler.LambdaLR(optimizer, lr_lambda)
     scaler = torch.amp.GradScaler("cuda", enabled=device.type == "cuda")
 
     hop = fe_cfg.hop_length_samples
@@ -216,8 +231,11 @@ def run_experiment(
             scaler.scale(loss).backward()
             scaler.unscale_(optimizer)
             torch.nn.utils.clip_grad_norm_(model.parameters(), max_norm=5.0)
+            old_scale = scaler.get_scale()
             scaler.step(optimizer)
             scaler.update()
+            if scheduler is not None and old_scale <= scaler.get_scale():
+                scheduler.step()
             total_loss += loss.item()
 
         avg_loss = total_loss / max(1, len(train_loader))
