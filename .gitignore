@@ -1,0 +1,15 @@
+# Python
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# Data & large artifacts (download directly on Kaggle)
+data/
+results/checkpoints/
+results/v2_checkpoints/
+*.zip
+*.flac
+*.wav
+*.parquet
+*.pt

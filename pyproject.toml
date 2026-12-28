@@ -1,0 +1,16 @@
+[project]
+name = "asr-bhasa"
+version = "0.1.0"
+description = "Time-frequency resolution in the ASR front-end for Nepali and Newari"
+requires-python = ">=3.10"
+dependencies = [
+    "torch",
+    "torchaudio",
+    "numpy",
+    "jiwer",
+    "pyyaml",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
