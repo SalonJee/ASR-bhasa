@@ -1,0 +1,75 @@
+\relax 
+\providecommand\hyper@newdestlabel[2]{}
+\providecommand\HyField@AuxAddToFields[1]{}
+\providecommand\HyField@AuxAddToCoFields[2]{}
+\citation{schwarz2019realization}
+\citation{regmi2019nepali}
+\citation{regmi2021end}
+\citation{dhakal2022automatic}
+\citation{joshi2023end}
+\citation{paudel2023large}
+\citation{ghimire2024comprehensive}
+\citation{regmi2019nepali}
+\citation{regmi2021end}
+\citation{paudel2023large}
+\citation{joshi2023end}
+\citation{dhakal2022automatic}
+\citation{ghimire2024comprehensive}
+\@writefile{toc}{\contentsline {section}{\numberline {I}Introduction}{1}{section.1}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {II}Related Work and Identified Gaps}{1}{section.2}\protected@file@percent }
+\citation{regmi2021end}
+\citation{sharma2026nwacha}
+\citation{kjartansson2018crowd}
+\citation{sharma2026nwacha}
+\citation{graves2006connectionist}
+\@writefile{lot}{\contentsline {table}{\numberline {I}{\ignorespaces Comparison of Existing Nepali ASR Literature Against This Study.}}{2}{table.1}\protected@file@percent }
+\newlabel{tab:lit_review}{{I}{2}{Comparison of Existing Nepali ASR Literature Against This Study}{table.1}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {III}Methodology}{2}{section.3}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {III-A}}Datasets and Speaker-Disjoint Splits}{2}{subsection.3.1}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {III-B}}Configurable Spectral Front-End}{2}{subsection.3.2}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {III-C}}Acoustic Model and Training Recipe}{2}{subsection.3.3}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {III-D}}Evaluation and Stop-Contrast Breakdown}{2}{subsection.3.4}\protected@file@percent }
+\citation{sharma2026nwacha}
+\citation{dhakal2022automatic}
+\@writefile{lof}{\contentsline {figure}{\numberline {1}{\ignorespaces Nepali STFT window length vs.\ Test CER and stop-contrast word breakdown. Accuracy is relatively flat between 15\,ms and 50\,ms, while 10\,ms degrades markedly.}}{3}{figure.1}\protected@file@percent }
+\newlabel{fig:win_len}{{1}{3}{Nepali STFT window length vs.\ Test CER and stop-contrast word breakdown. Accuracy is relatively flat between 15\,ms and 50\,ms, while 10\,ms degrades markedly}{figure.1}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {2}{\ignorespaces Comparison of all 12 Nepali front-end configurations (mean $\pm $ std over 3 seeds where available).}}{3}{figure.2}\protected@file@percent }
+\newlabel{fig:sweep_bar}{{2}{3}{Comparison of all 12 Nepali front-end configurations (mean $\pm $ std over 3 seeds where available)}{figure.2}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {IV}Experimental Results}{3}{section.4}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {IV-A}}Nepali Front-End Sweep}{3}{subsection.4.1}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {3}{\ignorespaces Front-end feature-extraction cost (s/hr of audio) vs.\ Test CER on Nepali.}}{3}{figure.3}\protected@file@percent }
+\newlabel{fig:cost}{{3}{3}{Front-end feature-extraction cost (s/hr of audio) vs.\ Test CER on Nepali}{figure.3}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {IV-B}}Voice-Quality Proxies and Stop-Contrast Breakdown}{3}{subsection.4.2}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {IV-C}}Multi-Seed Verification and Newari Transfer}{3}{subsection.4.3}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {IV-D}}V2 Factorial Ablation: STFT Hop Size vs.\ CTC Frame Rate}{3}{subsection.4.4}\protected@file@percent }
+\citation{dhakal2022automatic}
+\@writefile{lot}{\contentsline {table}{\numberline {II}{\ignorespaces Nepali One-Factor-at-a-Time Front-End Sweep on OpenSLR~54 Shard~0 (\texttt  {seed=42} unless noted). Lower CER/WER is better.}}{4}{table.2}\protected@file@percent }
+\newlabel{tab:nepali_sweep}{{II}{4}{Nepali One-Factor-at-a-Time Front-End Sweep on OpenSLR~54 Shard~0 (\texttt {seed=42} unless noted). Lower CER/WER is better}{table.2}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {III}{\ignorespaces Three-Seed Verification (\texttt  {seeds = 42, 123, 7}): Mean $\pm $ Std Test CER and Mean WER.}}{4}{table.3}\protected@file@percent }
+\newlabel{tab:multiseed}{{III}{4}{Three-Seed Verification (\texttt {seeds = 42, 123, 7}): Mean $\pm $ Std Test CER and Mean WER}{table.3}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {4}{\ignorespaces Newari (\textit  {Nw\={a}ch\={a} Mun\={a}}) Test CER across 3 seeds comparing training from scratch vs.\ proximal Nepali transfer.}}{4}{figure.4}\protected@file@percent }
+\newlabel{fig:newari}{{4}{4}{Newari (\textit {Nw\={a}ch\={a} Mun\={a}}) Test CER across 3 seeds comparing training from scratch vs.\ proximal Nepali transfer}{figure.4}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {5}{\ignorespaces The $2\times 2$ confound test decoupling STFT hop size from CTC output frame rate (3 seeds, 20 epochs). At both 20\,ms and 40\,ms CTC frame rates, the default 10\,ms hop matches or beats finer 5\,ms and 2.5\,ms hops.}}{4}{figure.5}\protected@file@percent }
+\newlabel{fig:v2_confound}{{5}{4}{The $2\times 2$ confound test decoupling STFT hop size from CTC output frame rate (3 seeds, 20 epochs). At both 20\,ms and 40\,ms CTC frame rates, the default 10\,ms hop matches or beats finer 5\,ms and 2.5\,ms hops}{figure.5}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {6}{\ignorespaces V2 converged models comparing confound-test settings, dual-resolution STFT, and \texttt  {Conformer-CTC} (mean $\pm $ std over 3 seeds).}}{4}{figure.6}\protected@file@percent }
+\newlabel{fig:v2_all}{{6}{4}{V2 converged models comparing confound-test settings, dual-resolution STFT, and \texttt {Conformer-CTC} (mean $\pm $ std over 3 seeds)}{figure.6}{}}
+\citation{regmi2021end}
+\citation{regmi2021end}
+\bibstyle{IEEEtran}
+\bibdata{references}
+\bibcite{schwarz2019realization}{1}
+\bibcite{regmi2019nepali}{2}
+\@writefile{lot}{\contentsline {table}{\numberline {IV}{\ignorespaces V2 Equal-Budget Experiments on OpenSLR~54 Shard~0 (20 Epochs, 3 Seeds: \texttt  {42, 123, 7}). Lower CER/WER is better.}}{5}{table.4}\protected@file@percent }
+\newlabel{tab:v2_results}{{IV}{5}{V2 Equal-Budget Experiments on OpenSLR~54 Shard~0 (20 Epochs, 3 Seeds: \texttt {42, 123, 7}). Lower CER/WER is better}{table.4}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {V}Discussion and Limitations}{5}{section.5}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {VI}Conclusion}{5}{section.6}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{References}{5}{section*.1}\protected@file@percent }
+\bibcite{regmi2021end}{3}
+\bibcite{dhakal2022automatic}{4}
+\bibcite{joshi2023end}{5}
+\bibcite{paudel2023large}{6}
+\bibcite{ghimire2024comprehensive}{7}
+\bibcite{sharma2026nwacha}{8}
+\bibcite{kjartansson2018crowd}{9}
+\bibcite{graves2006connectionist}{10}
+\gdef \@abspage@last{6}

@@ -1,0 +1,16 @@
+\section{Introduction}
+Most end-to-end automatic speech recognition (ASR) systems begin with a digital signal processing front-end that maps a one-dimensional waveform $x[n]$ to two-dimensional spectral features---typically log-mel spectrograms or Mel-Frequency Cepstral Coefficients (MFCCs)---via the short-time Fourier transform (STFT). Given a time window of length $p$ seconds, the spacing between adjacent discrete frequency bins is governed by the reciprocity relation
+\begin{equation}
+  \Delta\omega = \frac{1}{p}, \qquad \Delta t\,\Delta\omega = \frac{1}{N},
+\end{equation}
+where $\Delta t$ is the sampling interval and $N$ is the number of samples in the interval. Consequently, a longer window $p$ yields finer frequency resolution (smaller $\Delta\omega$) at the expense of smearing fast temporal transients, whereas a shorter window sharpens time resolution while coarsening frequency bins.
+
+This trade-off is particularly relevant to Nepali and Newari (Nepal Bhasha), both written in Devanagari script and exhibiting a \emph{four-way stop contrast}: voiceless plain, voiceless aspirated, voiced plain, and breathy-voiced stops (e.g., \textit{ka, kha, ga, gha}). Phonetic studies show that burst and VOT cues are brief temporal events favoring short windows, whereas breathy voice and harmonic cues (e.g., lowered $F_0$ and spectral tilt $H_1 - H_2$ on the following vowel) favor longer windows \cite{schwarz2019realization}.
+
+Despite this motivation, published Nepali and Newari ASR studies almost always retain default front-end parameters (25\,ms window, 10\,ms hop, 16\,kHz) and vary only neural architecture. In this work, we provide a controlled, reproducible evaluation of STFT front-end design choices for both languages, addressing four questions:
+\begin{enumerate}
+  \item How do window length, hop size, window shape, FFT zero-padding, sampling rate, and feature representation affect Nepali ASR accuracy (CER/WER) when the acoustic model is held fixed?
+  \item Do optimal front-end settings transfer to ultra-low-resource Newari, both from scratch and under Nepali$\rightarrow$Newari transfer learning?
+  \item Do aspirated/breathy stop words behave differently from other words across window lengths, and do FFT-derived voice-quality proxies help breathy stops?
+  \item What is the feature-extraction compute cost (seconds per hour of audio) of each configuration, connecting empirical timings to radix-2 $O(N \log N)$ FFT efficiency?
+\end{enumerate}

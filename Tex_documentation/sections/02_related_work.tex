@@ -1,0 +1,31 @@
+\section{Related Work and Identified Gaps}
+Table~\ref{tab:lit_review} summarizes six core Nepali ASR papers alongside our experimental design. Across the existing literature, we identify three recurring gaps:
+
+\begin{table*}[t]
+\centering
+\caption{Comparison of Existing Nepali ASR Literature Against This Study.}
+\label{tab:lit_review}
+\small
+\begin{tabular}{@{}llllll@{}}
+\toprule
+\textbf{Study} & \textbf{Dataset (Split)} & \textbf{Features} & \textbf{STFT Params Reported?} & \textbf{Front-End Ablation?} & \textbf{Best Reported Result} \\
+\midrule
+Regmi et al.\ (2019) \cite{regmi2019nepali} & 2\,hr self-rec.\ (3 spk) & 15 MFCC & No & No & CER 34\% (same) / 52\% (diff) \\
+Regmi \& Bal (2021) \cite{regmi2021end} & SLR 54+43, 159K (rand.) & 80 log-mel+$\Delta$+$\Delta\Delta$ & No (ESPnet default) & No & CER 10.3\% (test) \\
+Dhakal et al.\ (2022) \cite{dhakal2022automatic} & SLR 54, 63.6\,hr (rand.) & 13 MFCC+$\Delta$ & Partial (10\,ms / 2.5\,ms hop) & No & CER 17.06\% (test) \\
+Joshi et al.\ (2023) \cite{joshi2023end} & 23.5\,hr self-rec.\ (aug.) & 13 MFCC (26 mel) & Inconsistent (20 vs.\ 25\,ms) & No & WER 49.39\% (no LM) \\
+Paudel et al.\ (2023) \cite{paudel2023large} & SLR 43+54+Nep\_DS (rand.) & STFT spec.\ (16\,kHz) & No & No & CER 11.14\% (test) \\
+Ghimire et al.\ (2024) \cite{ghimire2024comprehensive} & Survey (26 papers) & MFCC / Mel-Spec & N/A (flags SR confound) & N/A & Survey \\
+\midrule
+\textbf{This Study} & SLR 54 shard 0 (\textbf{spk-disjoint}) & log-mel, MFCC, VQ & \textbf{Yes (all explicit)} & \textbf{Yes (12 cfg, 3 seeds)} & \textbf{32.02\% Nepali / 29.25\% Newari} \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\begin{enumerate}
+  \item \textbf{Unreported and unablated STFT parameters:} Three papers omit window, hop, and FFT sizes entirely \cite{regmi2019nepali, regmi2021end, paudel2023large}, and one reports conflicting window lengths (20\,ms vs.\ 25\,ms) \cite{joshi2023end}. Notably, Dhakal et al.\ \cite{dhakal2022automatic} used an unusually fine 2.5\,ms hop (40 samples at 16\,kHz) without ablating its contribution. The survey by Ghimire et al.\ \cite{ghimire2024comprehensive} explicitly notes that differing feature-extraction choices likely confound cross-paper comparisons.
+  \item \textbf{Unquantified stop-contrast confusions:} Regmi and Bal \cite{regmi2021end} qualitatively observed their $10.3\%$-CER model confusing aspirated and breathy stops (specifically \textit{chh}$\rightarrow$\textit{ch}, \textit{bh}$\rightarrow$\textit{b}, and \textit{gh}$\rightarrow$\textit{g}), yet no prior Nepali ASR study quantifies errors on these phonetic categories.
+  \item \textbf{Evaluation methodology gaps:} Prior large-scale Nepali ASR studies rely on random utterance splits (potentially leaking speaker characteristics into test sets), single training seeds, and no front-end compute benchmarking.
+\end{enumerate}
+
+For Newari (Nepal Bhasha), the \textit{Nw\={a}ch\={a} Mun\={a}} corpus and proximal Nepali Conformer transfer benchmark \cite{sharma2026nwacha} demonstrated strong gains from transferring a Nepali acoustic model to Newari (reducing zero-shot CER from 52.54\% to 17.59\% with augmentation), but likewise did not investigate front-end spectral parameters.

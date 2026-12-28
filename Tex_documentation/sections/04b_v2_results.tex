@@ -1,0 +1,50 @@
+\subsection{V2 Factorial Ablation: STFT Hop Size vs.\ CTC Frame Rate}
+To test whether the V1 gain of \texttt{hop\_5ms} arose from finer STFT temporal overlap or simply from doubling the CTC output frame rate (from 25\,Hz / 40\,ms to 50\,Hz / 20\,ms), we ran 30 equal-budget experiments (20 epochs, 3 seeds: \texttt{42, 123, 7}) on Kaggle GPU~T4~$\times$2 covering: (a) a $2\times 2$ ablation of STFT hop (10\,ms vs.\ 5\,ms) crossed with CNN temporal downsampling stride, plus 2.5\,ms hop matching Dhakal et al.\ \cite{dhakal2022automatic}; (b) dual-resolution STFT ($15+50$\,ms parallel log-mel channels, 160 dims); and (c) a compact \texttt{Conformer-CTC} encoder (6 layers, $d{=}256$, 4 heads). Table~\ref{tab:v2_results} and Fig.~\ref{fig:v2_confound} report the complete 3-seed results.
+
+\begin{table*}[t]
+\centering
+\caption{V2 Equal-Budget Experiments on OpenSLR~54 Shard~0 (20 Epochs, 3 Seeds: \texttt{42, 123, 7}). Lower CER/WER is better.}
+\label{tab:v2_results}
+\small
+\begin{tabular}{@{}lllrrrrrrrr@{}}
+\toprule
+\textbf{Config} & \textbf{Model} & \textbf{Features} & \textbf{Hop (ms)} & \textbf{Stride} & \textbf{CTC (ms)} & \textbf{Test CER (\%)} & \textbf{WER (\%)} & \textbf{Cost (s/hr)} & \textbf{Asp/Br Acc} & \textbf{\textit{bh}$\rightarrow$\textit{b}} \\
+\midrule
+\texttt{hop10\_d2\_ctc20ms} & CNN--BiLSTM & log-mel & 10.0 & (2,1) & 20 & $\mathbf{30.78 \pm 0.42}$ & \textbf{84.19} & \textbf{1.56} & \textbf{70.3 / 47.6} & 12.0 \\
+\texttt{hop5\_d4\_ctc20ms} & CNN--BiLSTM & log-mel & 5.0 & (2,2) & 20 & $30.97 \pm 0.63$ & 84.74 & 3.55 & 68.3 / 44.9 & 13.7 \\
+\texttt{hop2p5\_d8\_ctc20ms} & CNN--BiLSTM & log-mel & 2.5 & (2,4) & 20 & $32.36 \pm 0.92$ & 86.48 & 8.15 & 66.7 / 45.8 & 18.3 \\
+\texttt{hop10\_d4\_ctc40ms} & CNN--BiLSTM & log-mel & 10.0 & (2,2) & 40 & $33.42 \pm 0.74$ & 87.94 & 9.29 & 64.6 / 43.6 & 15.3 \\
+\texttt{hop5\_d8\_ctc40ms} & CNN--BiLSTM & log-mel & 5.0 & (2,4) & 40 & $35.46 \pm 0.55$ & 89.85 & 2.81 & 63.8 / 42.9 & 12.0 \\
+\midrule
+\texttt{dual\_15\_50\_hop10} & CNN--BiLSTM & dual-res & 10.0 & (2,2) & 40 & $35.46 \pm 0.77$ & 91.33 & 4.98 & 62.6 / 41.3 & 15.3 \\
+\texttt{dual\_15\_50\_hop5} & CNN--BiLSTM & dual-res & 5.0 & (2,2) & 20 & $36.51 \pm 2.96$ & 91.50 & 7.14 & 60.4 / 37.7 & 13.7 \\
+\midrule
+\texttt{conf\_hop5ms} & Conformer & log-mel & 5.0 & (2,2) & 20 & $38.10 \pm 7.79^*$ & 90.76 & 3.55 & 63.9 / 40.0 & 12.3 \\
+\texttt{conf\_dual\_hop10} & Conformer & dual-res & 10.0 & (2,2) & 40 & $84.14 \pm 1.86$ & 105.86 & 3.52 & 6.5 / 0.1 & --- \\
+\texttt{conf\_default\_25ms} & Conformer & log-mel & 10.0 & (2,2) & 40 & $84.86 \pm 0.86$ & 111.29 & 2.11 & 0.3 / 0.0 & --- \\
+\bottomrule
+\multicolumn{11}{l}{\footnotesize $^*$Best single seed (\texttt{s123}) reached \textbf{29.38\% CER / 82.78\% WER}, the lowest overall Nepali error in this study.}
+\end{tabular}
+\end{table*}
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\columnwidth]{figures/v2_hop_vs_ctc_confound.png}
+  \caption{The $2\times 2$ confound test decoupling STFT hop size from CTC output frame rate (3 seeds, 20 epochs). At both 20\,ms and 40\,ms CTC frame rates, the default 10\,ms hop matches or beats finer 5\,ms and 2.5\,ms hops.}
+  \label{fig:v2_confound}
+\end{figure}
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\columnwidth]{figures/v2_all_models_comparison.png}
+  \caption{V2 converged models comparing confound-test settings, dual-resolution STFT, and \texttt{Conformer-CTC} (mean $\pm$ std over 3 seeds).}
+  \label{fig:v2_all}
+\end{figure}
+
+This factorial test yields a decisive causal finding:
+\begin{itemize}
+  \item \textbf{Encoder/CTC frame rate, not STFT hop density, drives the gain:} At a matched 20\,ms CTC frame rate, the cheaper default \texttt{hop=10\,ms} with $2\times$ CNN stride (\texttt{hop10\_d2\_ctc20ms}) achieves $\mathbf{30.78 \pm 0.42\%}$ CER---slightly beating \texttt{hop=5\,ms} ($30.97 \pm 0.63\%$) and clearly outperforming \texttt{hop=2.5\,ms} ($32.36 \pm 0.92\%$, the unablated hop in \cite{dhakal2022automatic}). At 40\,ms CTC frames, \texttt{hop=10\,ms} ($33.42\%$) decisively beats \texttt{hop=5\,ms} ($35.46\%$, $+2.04$\,pp worse).
+  \item \textbf{Dual-resolution STFT underperforms single 25\,ms:} Stacking 15\,ms and 50\,ms channels degraded CER to $35.46\%$ (\texttt{hop10}) and $36.51\%$ (\texttt{hop5}), likely due to doubled input dimensionality and empty low-frequency mel bins in the 15\,ms branch on 10\,hr of data.
+  \item \textbf{Frame rate stabilizes \texttt{Conformer-CTC}:} At 40\,ms CTC frames without warmup, all Conformer seeds remained stuck near the CTC blank plateau ($\approx 84\%$ CER). At 20\,ms CTC frames (\texttt{conf\_hop5ms}), all three seeds converged, with seed~123 achieving \textbf{29.38\% CER} (\textbf{82.78\% WER}).
+  \item \textbf{Quantitative 4-way stop confusions:} Character-level confusion counts confirm Regmi and Bal's \cite{regmi2021end} qualitative observation: \textit{bh}$\rightarrow$\textit{b} (12--18 errors per test set) is the single most frequent laryngeal confusion, followed by \textit{gh}$\rightarrow$\textit{g} (5--9) and \textit{chh}$\rightarrow$\textit{ch} (2--6). \texttt{hop10\_d2\_ctc20ms} achieves the highest aspirated accuracy ($70.3\%$), highest breathy-voiced accuracy ($47.6\%$), and lowest \textit{chh}$\rightarrow$\textit{ch} errors ($1.7$ mean).
+\end{itemize}

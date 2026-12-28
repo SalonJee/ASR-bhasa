@@ -1,0 +1,99 @@
+\section{Experimental Results}
+
+\subsection{Nepali Front-End Sweep}
+Table~\ref{tab:nepali_sweep} presents the complete 12-configuration Nepali sweep on the speaker-disjoint test set, and Table~\ref{tab:multiseed} reports 3-seed verification (\texttt{seeds = 42, 123, 7}) on the four key Nepali conditions and all four Newari conditions.
+
+\begin{table*}[t]
+\centering
+\caption{Nepali One-Factor-at-a-Time Front-End Sweep on OpenSLR~54 Shard~0 (\texttt{seed=42} unless noted). Lower CER/WER is better.}
+\label{tab:nepali_sweep}
+\small
+\begin{tabular}{@{}lrrrrrrrrr@{}}
+\toprule
+\textbf{Config} & \textbf{Win (ms)} & \textbf{$\Delta\omega$ (Hz)} & \textbf{Hop (ms)} & \textbf{$N_{\mathrm{FFT}}$} & \textbf{Cost (s/hr)} & \textbf{Test CER} & \textbf{Test WER} & \textbf{Breathy CER} & \textbf{Other CER} \\
+\midrule
+\texttt{hop\_5ms} (3 seeds) & 25 & 40.0 & \textbf{5} & 512 & 1.441 & \textbf{32.02\%} & 87.69\% & 57.22\% & 56.76\% \\
+\texttt{default\_25ms} (30\,ep, s42) & 25 & 40.0 & 10 & 512 & 0.819 & 32.17\% & \textbf{85.27\%} & \textbf{54.63\%} & 59.18\% \\
+\texttt{feat\_mfcc} & 25 & 40.0 & 10 & 512 & 1.450 & 33.97\% & 86.60\% & 58.47\% & 58.27\% \\
+\texttt{win\_50ms} (3 seeds) & 50 & 20.0 & 10 & 1024 & 2.031 & 35.07\% & 90.35\% & 61.47\% & 61.40\% \\
+\texttt{win\_35ms} & 35 & 28.6 & 10 & 1024 & 1.228 & 34.54\% & 89.54\% & 62.35\% & 62.37\% \\
+\texttt{win\_15ms} & 15 & 66.7 & 10 & 256 & 0.679 & 34.69\% & 89.31\% & 62.11\% & 62.00\% \\
+\texttt{nfft\_exact} & 25 & 40.0 & 10 & 400 & 1.393 & 34.79\% & 89.28\% & 59.76\% & 62.51\% \\
+\texttt{feat\_logmel\_vq} & 25 & 40.0 & 10 & 512 & 2.005 & 35.14\% & 90.46\% & 57.31\% & 61.66\% \\
+\texttt{win\_10ms} (3 seeds) & 10 & 100.0 & 10 & 256 & \textbf{0.660} & 37.07\% & 90.19\% & 65.74\% & 65.81\% \\
+\texttt{shape\_rect} & 25 & 40.0 & 10 & 512 & 0.728 & 37.78\% & 92.36\% & 64.70\% & 67.30\% \\
+\texttt{sr\_8k} & 25 & 40.0 & 10 & 256 & 0.777 & 38.18\% & 93.06\% & 62.06\% & 64.62\% \\
+\texttt{hop\_15ms} & 25 & 40.0 & 15 & 512 & 0.799 & 41.51\% & 94.95\% & 67.91\% & 71.21\% \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\columnwidth]{figures/nepali_window_length_cer.png}
+  \caption{Nepali STFT window length vs.\ Test CER and stop-contrast word breakdown. Accuracy is relatively flat between 15\,ms and 50\,ms, while 10\,ms degrades markedly.}
+  \label{fig:win_len}
+\end{figure}
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\columnwidth]{figures/nepali_sweep_comparison.png}
+  \caption{Comparison of all 12 Nepali front-end configurations (mean $\pm$ std over 3 seeds where available).}
+  \label{fig:sweep_bar}
+\end{figure}
+
+Three clear empirical patterns emerge from the Nepali experiments:
+\begin{itemize}
+  \item \textbf{Hop size dominates:} Reducing hop size from 10\,ms to 5\,ms lowers Test CER from $35.33\%$ / $35.32\%$ (equal-15-epoch \texttt{default\_25ms} seeds 123 and 7) to $32.02 \pm 0.70\%$ ($\approx -3.3$\,pp). Increasing hop size to 15\,ms causes a severe collapse to $41.51\%$.
+  \item \textbf{Window length is mostly flat (15--50\,ms):} As shown in Fig.~\ref{fig:win_len}, window lengths of 15\,ms ($34.69\%$), 25\,ms ($33.25\%$ val@15), 35\,ms ($34.54\%$), and 50\,ms ($35.07 \pm 1.04\%$) cluster closely. Only going too short (10\,ms, $37.07 \pm 0.32\%$) degrades clearly; at 10\,ms and 15\,ms ($N_{\mathrm{FFT}}=256$, 129 bins), \texttt{torchaudio} warns that at least one mel filterbank has all-zero weights at 80 mel bands.
+  \item \textbf{Classic DSP choices and radix-2 speed matter:} Replacing the Hann window with a rectangular window degrades CER to $37.78\%$ due to spectral leakage. Downsampling from 16\,kHz to 8\,kHz degrades CER to $38.18\%$. Exact non-power-of-two FFT (\texttt{n\_fft=400}) is $1.7\times$ slower ($1.393$\,s/hr vs.\ $0.819$\,s/hr) than power-of-two zero-padded \texttt{n\_fft=512}, directly reflecting Cooley--Tukey $O(N\log N)$ efficiency (Fig.~\ref{fig:cost}).
+\end{itemize}
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\columnwidth]{figures/nepali_cost_vs_cer.png}
+  \caption{Front-end feature-extraction cost (s/hr of audio) vs.\ Test CER on Nepali.}
+  \label{fig:cost}
+\end{figure}
+
+\subsection{Voice-Quality Proxies and Stop-Contrast Breakdown}
+Adding FFT-derived voice-quality proxies (\texttt{feat\_logmel\_vq}: $H_1{-}H_2$ energy ratio and log spectral flatness) increases overall CER slightly to $35.14\%$ (and raises extraction cost to $2.005$\,s/hr). However, inside that run, words containing breathy-voiced stops achieved $57.31\%$ CER versus $61.66\%$ on non-stop words---a $4.35$\,pp gap, larger than the gap observed in \texttt{win\_50ms} ($61.47\%$ vs.\ $61.40\%$). While suggestive, this single-seed word-level proxy warrants character-level confusion analysis.
+
+\subsection{Multi-Seed Verification and Newari Transfer}
+Table~\ref{tab:multiseed} and Fig.~\ref{fig:newari} summarize the 3-seed (\texttt{42, 123, 7}) experiments on both languages.
+
+\begin{table}[t]
+\centering
+\caption{Three-Seed Verification (\texttt{seeds = 42, 123, 7}): Mean $\pm$ Std Test CER and Mean WER.}
+\label{tab:multiseed}
+\small
+\begin{tabular}{@{}llrr@{}}
+\toprule
+\textbf{Dataset} & \textbf{Configuration} & \textbf{Test CER (\%)} & \textbf{WER (\%)} \\
+\midrule
+\multirow{4}{*}{Nepali} & \texttt{hop\_5ms} & $\mathbf{32.02 \pm 0.70}$ & 87.69 \\
+ & \texttt{default\_25ms}$^*$ & $34.27 \pm 1.82$ & 88.13 \\
+ & \texttt{win\_50ms} & $35.07 \pm 1.04$ & 90.35 \\
+ & \texttt{win\_10ms} & $37.07 \pm 0.32$ & 90.19 \\
+\midrule
+\multirow{4}{*}{Newari} & \texttt{hop\_5ms} (transfer) & $\mathbf{29.25 \pm 0.16}$ & \textbf{76.17} \\
+ & \texttt{default\_25ms} (transfer) & $31.03 \pm 0.58$ & 78.24 \\
+ & \texttt{hop\_5ms} (scratch) & $34.35 \pm 1.84$ & 83.29 \\
+ & \texttt{default\_25ms} (scratch) & $34.76 \pm 1.14$ & 84.20 \\
+\bottomrule
+\multicolumn{4}{l}{\footnotesize $^*$Seeds 123 and 7 ran 15 epochs (35.33\%, 35.32\%); seed 42 ran 30 epochs (32.17\%).}
+\end{tabular}
+\end{table}
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\columnwidth]{figures/newari_scratch_vs_transfer.png}
+  \caption{Newari (\textit{Nw\={a}ch\={a} Mun\={a}}) Test CER across 3 seeds comparing training from scratch vs.\ proximal Nepali transfer.}
+  \label{fig:newari}
+\end{figure}
+
+In the ultra-low-resource Newari setting, both proximal transfer and the optimal front-end compound cleanly with non-overlapping error bars:
+\begin{itemize}
+  \item Proximal Nepali$\rightarrow$Newari transfer reduces CER by $-3.73$\,pp at default settings ($34.76\% \rightarrow 31.03\%$) and by $-5.10$\,pp at \texttt{hop\_5ms} ($34.35\% \rightarrow 29.25\%$), confirming the transfer benchmark of Sharma et al.\ \cite{sharma2026nwacha} even with a compact CTC model.
+  \item \texttt{hop\_5ms} transfer ($29.25 \pm 0.16\%$) outperforms \texttt{default\_25ms} transfer ($31.03 \pm 0.58\%$) by $\mathbf{-1.78}$\textbf{\,pp} across all three seeds ($>3\times$ std), demonstrating that the Nepali-optimal front-end transfers directly to Newari.
+\end{itemize}

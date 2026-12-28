@@ -1,0 +1,26 @@
+\section{Methodology}
+
+\subsection{Datasets and Speaker-Disjoint Splits}
+\textbf{Nepali:} We use shard~0 (\texttt{asr\_nepali\_0}) of the crowd-sourced OpenSLR~54 Nepali corpus \cite{kjartansson2018crowd}, containing 9{,}935 utterances. We construct a fixed \emph{speaker-disjoint} split across all configurations and seeds: 8{,}003 training, 1{,}024 validation, and 908 test utterances (character vocabulary size $V=82$, including CTC blank).
+
+\textbf{Newari:} We use the \textit{Nw\={a}ch\={a} Mun\={a}} corpus \cite{sharma2026nwacha} ($\approx$5.39\,hours), retaining its official split of 4{,}575 training, 576 validation, and 576 test utterances ($V=98$).
+
+\subsection{Configurable Spectral Front-End}
+Features are computed on GPU via \texttt{torchaudio} from raw waveforms, varying one parameter at a time around the default baseline (16\,kHz, 25\,ms Hann window, 10\,ms hop, power-of-two zero-padded $N_{\mathrm{FFT}}=512$, 80 log-mel bins):
+\begin{itemize}
+  \item \textbf{Window length ($p$):} 10, 15, 25, 35, 50\,ms ($\Delta\omega = 100.0, 66.7, 40.0, 28.6, 20.0$\,Hz).
+  \item \textbf{Hop size:} 5, 10, 15\,ms.
+  \item \textbf{Window shape:} Hann vs.\ rectangular.
+  \item \textbf{FFT size ($N_{\mathrm{FFT}}$):} next power of two (512, zero-padded) vs.\ exact window length (400, no zero-padding).
+  \item \textbf{Sampling rate:} 16\,kHz vs.\ 8\,kHz.
+  \item \textbf{Feature type:} 80 log-mel vs.\ 40 MFCC vs.\ \texttt{log\_mel\_vq} (80 log-mel + 2 FFT-derived voice-quality proxies: low-band $H_1{-}H_2$ log-energy ratio between 80--250\,Hz and 250--500\,Hz, and log spectral flatness as an inverse harmonics-to-noise ratio proxy).
+\end{itemize}
+For every configuration, we benchmark front-end extraction time in seconds per hour of audio.
+
+\subsection{Acoustic Model and Training Recipe}
+To isolate the front-end as the sole independent variable, every experiment uses the same \texttt{CNNBiLSTMCTC} model trained with Connectionist Temporal Classification (CTC) \cite{graves2006connectionist}: two stride-2 \texttt{Conv2d} blocks (32 and 64 channels, BatchNorm, ReLU; $4\times$ total downsampling in both time and frequency), a 3-layer bidirectional LSTM (hidden size 256 per direction, dropout 0.2), and a linear CTC projection. We use length-bucketed batching (\texttt{LengthBucketBatchSampler}, batch size 16), AdamW (learning rate $10^{-3}$; $5\times 10^{-4}$ for Newari transfer), gradient clipping (5.0), and \texttt{fp16} automatic mixed precision on an NVIDIA GeForce RTX~2050 (4\,GB VRAM). Sweep configurations are trained for 15 epochs; the initial \texttt{default\_25ms} seed~42 anchor ran 30 epochs (with epoch-15 validation CER recorded separately for equal-epoch comparison).
+
+For Newari transfer runs, all 38/40 matching CNN and BiLSTM weight tensors are initialized from the Nepali checkpoint trained at the \emph{exact same} front-end configuration; only the linear output layer is re-initialized for the Newari vocabulary ($V=98$).
+
+\subsection{Evaluation and Stop-Contrast Breakdown}
+We evaluate greedy CTC decoding using Character Error Rate (CER) and Word Error Rate (WER) via \texttt{jiwer}. To probe phonetic effects, we align reference and hypothesis words and partition reference words into: (a) \emph{aspirated or breathy-voiced stop words} (containing any of the 10 aspirated/breathy Devanagari stops/affricates), (b) \emph{breathy-stop words} only, and (c) \emph{other words}.
